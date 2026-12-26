@@ -59,6 +59,14 @@ export function fitInstalledViewport(): void {
   update();
 }
 
+/** Marks the page while it is pinched larger, so that a race can still be pinched back. */
+export function watchZoom(): void {
+  const viewport = window.visualViewport;
+  viewport?.addEventListener('resize', () => {
+    document.documentElement.classList.toggle('zoomed', viewport.scale > 1.01);
+  });
+}
+
 /** How the page is shown: in a browser tab or as a Home Screen app, and whether full screen. */
 export function displayMode(): string {
   const mode = isInstalled() ? 'home screen app' : 'browser';

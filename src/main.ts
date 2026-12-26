@@ -53,6 +53,7 @@ import {
   isIPhone,
   safeAreaInsets,
   watchOrientation,
+  watchZoom,
 } from './ui/display';
 import { createFrameStats } from './ui/frame-stats';
 import { recordTime } from './ui/records';
@@ -342,6 +343,7 @@ stage.resize();
 window.addEventListener('resize', stage.resize);
 
 fitInstalledViewport();
+watchZoom();
 document.querySelector<HTMLElement>('#install-hint')!.hidden = !isIPhone() || isInstalled();
 watchOrientation(document.querySelector<HTMLElement>('#rotate')!, (paused) => {
   hooks.paused = paused;

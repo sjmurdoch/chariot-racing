@@ -41,6 +41,29 @@ html:has(#rotate:not([hidden])) {
   background: #2a180a;
 }
 
+/*
+ * Pinching zooms the menus, for anyone who needs larger text, but not the
+ * race, where two thumbs are for steering. Someone who starts a race while
+ * zoomed in can still pinch back out: src/ui/display.ts sets .zoomed.
+ */
+html {
+  touch-action: none;
+}
+
+html.zoomed,
+html.zoomed #game {
+  touch-action: pinch-zoom;
+}
+
+/* No double-tap zoom, so that quick taps on buttons are not held up. */
+html:has(#start:not([hidden])),
+html:has(#finish:not([hidden])),
+html:has(#pause:not([hidden])),
+html:has(#about:not([hidden])),
+html:has(#rotate:not([hidden])) {
+  touch-action: manipulation;
+}
+
 body {
   background: transparent;
 }
