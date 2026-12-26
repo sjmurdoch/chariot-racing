@@ -4,7 +4,6 @@ The build in dist/ must exist first; `npm run test:e2e` builds it.
 """
 
 import logging
-import shutil
 import socket
 import subprocess
 import time
@@ -50,13 +49,14 @@ def base_url() -> Iterator[str]:
     """Serves dist/ with `vite preview` and yields its URL."""
     if not (DIST / "index.html").exists():
         pytest.fail("dist/index.html is missing; run `npm run build` first")
-    npx = shutil.which("npx")
-    if npx is None:
-        pytest.fail("npx not found on PATH")
+    # Not through npx: stopping that leaves the server running, and Vite allows only one.
+    vite = ROOT / "node_modules" / ".bin" / "vite"
+    if not vite.exists():
+        pytest.fail("Vite is missing; run `npm ci` first")
 
     port = _free_port()
     url = f"http://127.0.0.1:{port}/"
-    cmd = [npx, "vite", "preview", "--host", "127.0.0.1", "--port", str(port), "--strictPort"]
+    cmd = [str(vite), "preview", "--host", "127.0.0.1", "--port", str(port), "--strictPort"]
     log.debug("starting preview server: %s", " ".join(cmd))
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
