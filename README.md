@@ -2,7 +2,7 @@
 
 A simple 3D Roman chariot racing game for the browser, designed first for phones held in landscape. You steer by tilting the phone, or by holding the left or right side of the screen; on desktop, use the arrow keys or A/D. See [PLAN.md](PLAN.md) for the design and milestones.
 
-Play it at <https://sjmurdoch.github.io/chariot-racing/>. Every push to `main` that passes CI is published there automatically.
+Play it at <https://chariot.dcs2002.org/>. Every push to `main` that passes CI is published there automatically.
 
 The game is played in landscape. On Android and desktop it goes full screen and locks to landscape when the race starts. iPhone Safari can do neither, so on an iPhone tap Share, then **Add to Home Screen**, and launch it from there for full screen. On any phone, holding it upright pauses the race and asks you to turn it sideways.
 
