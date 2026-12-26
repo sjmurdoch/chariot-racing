@@ -4,13 +4,15 @@ import type { ChoiceStorage } from './choices';
 
 const STORAGE_KEY = 'circus-maximus.best';
 
-type Bests = Record<string, number>;
+/** Times in seconds, for each "laps:difficulty". */
+export type Bests = Record<string, number>;
 
 function key(laps: number, difficulty: string): string {
   return `${laps}:${difficulty}`;
 }
 
-function load(storage: ChoiceStorage | null): Bests {
+/** Every best time. */
+export function allBests(storage: ChoiceStorage | null): Bests {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
@@ -27,7 +29,7 @@ function load(storage: ChoiceStorage | null): Bests {
 
 /** The best time so far for this race length and difficulty, or null. */
 export function bestTime(storage: ChoiceStorage | null, laps: number, difficulty: string): number | null {
-  return load(storage)[key(laps, difficulty)] ?? null;
+  return allBests(storage)[key(laps, difficulty)] ?? null;
 }
 
 export interface RecordResult {
@@ -44,16 +46,19 @@ export function recordTime(
   difficulty: string,
   time: number,
 ): RecordResult {
-  const bests = load(storage);
-  const previous = bests[key(laps, difficulty)] ?? null;
+  const previous = bestTime(storage, laps, difficulty);
   const isBest = previous === null || time < previous;
-  if (isBest) {
-    bests[key(laps, difficulty)] = time;
-    try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify(bests));
-    } catch {
-      // Storage full or blocked: the record just isn't kept.
-    }
-  }
+  if (isBest) keepFaster(storage, { [key(laps, difficulty)]: time });
   return { previous, isBest };
+}
+
+/** Puts times together with those already here, keeping the faster of each. */
+export function keepFaster(storage: ChoiceStorage | null, times: Bests): void {
+  const bests = allBests(storage);
+  for (const [race, time] of Object.entries(times)) bests[race] = Math.min(time, bests[race] ?? time);
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(bests));
+  } catch {
+    // Storage full or blocked: the record just isn't kept.
+  }
 }

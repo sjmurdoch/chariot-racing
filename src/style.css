@@ -802,6 +802,63 @@ html.installed #rotate {
   opacity: 0.7;
 }
 
+/* The kit builds what is inside .sync, and its questions. */
+#sync button,
+dialog button {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 1px solid #e8c766;
+  border-radius: 999px;
+  color: #fff8ea;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+#sync input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #e8c766;
+  border-radius: 8px;
+  color: #fff8ea;
+  background: #1a0f06;
+  font: inherit;
+  font-size: 16px; /* Below this, an iPhone zooms in on the box. */
+}
+
+#sync summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.sync-digits {
+  margin: 8px 0;
+  font: bold 28px ui-monospace, Menlo, monospace;
+}
+
+.sync-request {
+  margin: 12px 0;
+  padding: 0 12px 12px;
+  border: 2px solid #e8c766;
+  border-radius: 8px;
+}
+
+dialog {
+  box-sizing: border-box;
+  max-width: min(32em, calc(100vw - 32px));
+  border: 1px solid #e8c766;
+  border-radius: 8px;
+  color: #fff8ea;
+  background: #2a180a;
+  font: 15px/1.5 Georgia, 'Times New Roman', serif;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 #about .action {
   margin: 8px 0 16px;
   padding: 8px 32px;

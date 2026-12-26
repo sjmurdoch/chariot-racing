@@ -57,6 +57,7 @@ import {
 } from './ui/display';
 import { createFrameStats } from './ui/frame-stats';
 import { recordTime } from './ui/records';
+import { setUpSharing } from './ui/shared';
 import { setUpUpdates, type OfflineStatus } from './ui/updates';
 import { indicatorFor } from './ui/indicators';
 import { createOverlay, describeGpu, type OverlaySnapshot } from './ui/overlay';
@@ -380,6 +381,26 @@ document.querySelector('#about-departures')!.replaceChildren(
 );
 document.querySelector('#about-build')!.textContent =
   `Version ${build.commit}, built ${build.builtAt.slice(0, 10)}`;
+// The player's other devices, if they have joined any.
+const sharing = setUpSharing({
+  storage,
+  section: document.querySelector<HTMLElement>('#sync')!,
+  choices: () => choices,
+  received(next) {
+    saveChoices({ ...choices, ...next }, storage);
+    // Not mid-race: the rivals and the record belong to the difficulty it began with.
+    if (startScreen.hidden || starting) return;
+    if (next.faction === choices.faction && next.difficulty === choices.difficulty) return;
+    choices = { ...choices, ...next };
+    hooks.choices = choices;
+    showChoices();
+    resetField();
+  },
+  reveal() {
+    aboutScreen.hidden = false;
+    document.querySelector('#sync')!.scrollIntoView();
+  },
+});
 document.querySelector('#about-button')!.addEventListener('click', () => {
   aboutScreen.hidden = false;
   aboutScreen.scrollTop = 0;
@@ -415,6 +436,7 @@ function choose(next: Partial<Choices>): void {
   choices = { ...choices, ...next };
   hooks.choices = choices;
   saveChoices(choices, storage);
+  if (raceChanged) sharing.chose(choices);
   sound.setEnabled(choices.sound);
   showChoices();
   if (raceChanged) resetField();
@@ -517,6 +539,7 @@ function showFinish(): void {
   document.querySelector('#finish-detail')!.textContent =
     placing + (crashes === 0 ? 'No crashes' : crashes === 1 ? '1 crash' : `${crashes} crashes`);
   const record = recordTime(storage, laps, choices.difficulty, time);
+  if (record.isBest) sharing.raced();
   document.querySelector('#finish-best')!.textContent = record.isBest
     ? record.previous === null
       ? 'First time on the board'

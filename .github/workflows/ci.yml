@@ -28,6 +28,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
+      # Before anything is installed.
+      - run: node kit/scripts/check-lock-age.mjs
+      - run: node kit/scripts/check-kit.mjs
+
       - name: Install dependencies
         run: |
           npm ci

@@ -8,6 +8,8 @@ The game is played in landscape. On Android and desktop it goes full screen and 
 
 Once opened, the game keeps a copy of itself and works offline. When a new version is published, the start screen offers **New version: tap to update** the next time you open the app or come back to it.
 
+Your faction, the rivals' difficulty and your best times are kept in the browser. To share them between your devices, open **About → Sync**. It is turned on once with an invite link, and each further device joins with a link made on the first. They are encrypted before they leave the device, and the faster of two times is always kept. The service is in the `web-dev` repository.
+
 ## Development
 
 Requires Node.js 24 or later and [uv](https://docs.astral.sh/uv/).
