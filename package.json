@@ -19,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/three": "^0.187.0",
+    "axe-core": "4.14.1",
     "smol-toml": "^1.9.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",

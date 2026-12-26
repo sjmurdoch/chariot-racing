@@ -24,6 +24,7 @@ import { createFixedClock } from './sim/clock';
 import { FACTIONS, isFactionId, rivalsFor, type FactionId } from './sim/factions';
 import {
   browserStorage,
+  forgetChoices,
   DIFFICULTIES,
   initialChoices,
   isDifficulty,
@@ -56,8 +57,9 @@ import {
   watchZoom,
 } from './ui/display';
 import { createFrameStats } from './ui/frame-stats';
-import { recordTime } from './ui/records';
+import { allBests, forgetBests, keepFaster, recordTime } from './ui/records';
 import { setUpSharing } from './ui/shared';
+import { setUpYourData } from './ui/your-data';
 import { setUpUpdates, type OfflineStatus } from './ui/updates';
 import { indicatorFor } from './ui/indicators';
 import { createOverlay, describeGpu, type OverlaySnapshot } from './ui/overlay';
@@ -359,6 +361,12 @@ const soundToggle = document.querySelector<HTMLButtonElement>('#sound-toggle')!;
 // The About screen: every fact with its source, and where the game departs
 // from history.
 const aboutScreen = document.querySelector<HTMLElement>('#about')!;
+/** While it is open, a keyboard or screen reader cannot reach what is behind it. */
+function showAbout(open: boolean): void {
+  aboutScreen.hidden = !open;
+  startScreen.inert = open;
+  if (!open) document.querySelector<HTMLElement>('#about-button')!.focus();
+}
 document.querySelector('#about-facts')!.replaceChildren(
   ...FACTS.map((fact) => {
     const li = document.createElement('li');
@@ -397,21 +405,38 @@ const sharing = setUpSharing({
     resetField();
   },
   reveal() {
-    aboutScreen.hidden = false;
+    showAbout(true);
     document.querySelector('#sync')!.scrollIntoView();
   },
 });
+setUpYourData(document.querySelector<HTMLElement>('#your-data')!, {
+  current: () => ({ bests: allBests(storage), choices }),
+  add(saved) {
+    keepFaster(storage, saved.bests);
+    sharing.raced();
+    choose(saved.choices);
+  },
+  shared: () => sharing.isOn(),
+  async remove() {
+    await sharing.leave();
+    if (!storage) return;
+    forgetBests(window.localStorage);
+    forgetChoices(window.localStorage);
+  },
+});
 document.querySelector('#about-button')!.addEventListener('click', () => {
-  aboutScreen.hidden = false;
+  showAbout(true);
   aboutScreen.scrollTop = 0;
   // Focus Close (for keyboards) without scrolling down to it.
   document.querySelector<HTMLElement>('#about-close')!.focus({ preventScroll: true });
 });
 document.querySelector('#about-close')!.addEventListener('click', () => {
-  aboutScreen.hidden = true;
+  showAbout(false);
 });
 window.addEventListener('keydown', (event) => {
-  if (event.code === 'Escape' && !aboutScreen.hidden) aboutScreen.hidden = true;
+  // Escape closes a question first, and then this.
+  if (document.querySelector('dialog[open]')) return;
+  if (event.code === 'Escape' && !aboutScreen.hidden) showAbout(false);
 });
 
 // Offline play, and new versions offered on the start screen (never mid-race).

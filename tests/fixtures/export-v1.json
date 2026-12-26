@@ -1,0 +1,16 @@
+{
+  "app": "chariot-racing",
+  "version": 1,
+  "exportedAt": "2026-12-26T12:00:00.000Z",
+  "data": {
+    "bests": {
+      "7:normal": 121.5,
+      "3:hard": 60
+    },
+    "choices": {
+      "faction": "veneta",
+      "difficulty": "hard",
+      "sound": false
+    }
+  }
+}

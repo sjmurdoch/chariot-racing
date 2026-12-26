@@ -804,6 +804,7 @@ html.installed #rotate {
 
 /* The kit builds what is inside .sync, and its questions. */
 #sync button,
+#your-data button,
 dialog button {
   min-height: 44px;
   padding: 6px 18px;

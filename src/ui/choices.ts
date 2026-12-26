@@ -65,6 +65,11 @@ export function initialChoices(
   return { ...defaults, ...saved, ...explicit };
 }
 
+/** Forgets the choices. */
+export function forgetChoices(storage: Storage): void {
+  storage.removeItem(STORAGE_KEY);
+}
+
 /** Remembers the choices for next time; quietly does nothing if storage fails. */
 export function saveChoices(choices: Choices, storage: ChoiceStorage | null): void {
   try {

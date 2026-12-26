@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
+    <main>
     <canvas id="game" aria-label="Chariot race"></canvas>
     <div id="crash-flash" aria-hidden="true"><span class="crash-word">Naufragium!</span></div>
     <div id="edge-markers" aria-hidden="true"></div>
@@ -113,6 +114,10 @@
           </p>
           <div class="sync"><button type="button">Set up sync</button></div>
         </section>
+        <section id="your-data">
+          <h3>Your data</h3>
+          <p>Your best times and choices are saved in this browser.</p>
+        </section>
         <p class="build" id="about-build"></p>
         <button type="button" id="about-close" class="action">Close</button>
       </div>
@@ -121,6 +126,7 @@
       <span class="phone" aria-hidden="true"></span>
       <span>Turn your phone sideways to race</span>
     </div>
+    </main>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

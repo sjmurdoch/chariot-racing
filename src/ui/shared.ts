@@ -53,6 +53,9 @@ export interface Sharing {
   chose(choices: Choices): void;
   /** A best time has been saved here. */
   raced(): void;
+  isOn(): boolean;
+  /** Stops sharing, and forgets the copy that sync keeps here. */
+  leave(): Promise<void>;
 }
 
 /** Fills `section`, and calls `reveal` when a link should bring the player to it. */
@@ -132,5 +135,11 @@ export function setUpSharing(options: {
   return {
     chose: ({ faction, difficulty }) => send({ bests: {}, choices: { faction, difficulty } }),
     raced: () => send({ bests: allBests(storage) }),
+    isOn: () => host?.on ?? wasOn('chariot-racing'),
+    async leave() {
+      await opening;
+      if (host?.on) await host.leave();
+      else if (wasOn('chariot-racing')) throw new Error('sync could not be opened');
+    },
   };
 }

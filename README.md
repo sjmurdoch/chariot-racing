@@ -10,6 +10,8 @@ Once opened, the game keeps a copy of itself and works offline. When a new versi
 
 Your faction, the rivals' difficulty and your best times are kept in the browser. To share them between your devices, open **About → Sync**. It is turned on once with an invite link, and each further device joins with a link made on the first. They are encrypted before they leave the device, and the faster of two times is always kept. The service is in the `web-dev` repository.
 
+**About → Your data** exports them to a file, imports one (keeping the faster of two times), and deletes everything.
+
 ## Development
 
 Requires Node.js 24 or later and [uv](https://docs.astral.sh/uv/).

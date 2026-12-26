@@ -52,6 +52,11 @@ export function recordTime(
   return { previous, isBest };
 }
 
+/** Forgets every best time. */
+export function forgetBests(storage: Storage): void {
+  storage.removeItem(STORAGE_KEY);
+}
+
 /** Puts times together with those already here, keeping the faster of each. */
 export function keepFaster(storage: ChoiceStorage | null, times: Bests): void {
   const bests = allBests(storage);

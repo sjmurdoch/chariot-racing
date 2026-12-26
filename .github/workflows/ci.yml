@@ -44,6 +44,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # Everything, gzipped. Three.js is most of it.
+      - run: node kit/scripts/check-size.mjs dist 200
+
       - name: Upload site for GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
