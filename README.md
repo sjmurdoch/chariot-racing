@@ -1,6 +1,6 @@
 # Circus Maximus
 
-A simple 3D Roman chariot racing game for the browser, designed first for phones held in landscape. You steer by tilting the phone, or by holding the left or right side of the screen; on desktop, use the arrow keys or A/D. See [PLAN.md](PLAN.md) for the design and milestones.
+A simple 3D Roman chariot racing game for the browser, designed first for phones held in landscape. You steer by tilting the phone, or by holding the left or right side of the screen; on desktop, use the arrow keys or A/D. See [archive/PLAN.md](archive/PLAN.md) for the design and milestones.
 
 Play it at <https://chariot.dcs2002.org/>. Every push to `main` that passes CI is published there automatically.
 

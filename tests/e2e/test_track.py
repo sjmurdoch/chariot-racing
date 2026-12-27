@@ -4,7 +4,7 @@ from playwright.sync_api import Page
 
 from conftest import start_race, wait_until_rendering
 
-# Performance budget from PLAN.md for an iPhone 12.
+# Performance budget from archive/PLAN.md for an iPhone 12.
 MAX_DRAW_CALLS = 100
 
 
