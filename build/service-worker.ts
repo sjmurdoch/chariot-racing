@@ -61,11 +61,13 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k.startsWith('circus-maximus-') && k !== CACHE).map((k) => caches.delete(k)),
-        ),
-      )
+      .then((keys) => {
+        const old = keys.filter((k) => k.startsWith('circus-maximus-') && k !== CACHE);
+        // The version before is kept until the next: another tab may still be
+        // running it, and need more of its files.
+        old.pop();
+        return Promise.all(old.map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim()),
   );
 });
@@ -88,9 +90,21 @@ self.addEventListener('fetch', (event) => {
       .then((cache) =>
         cache.match(lookup, { ignoreSearch: request.mode === 'navigate', ignoreVary: true }),
       )
+      .then((cached) => cached || fromBefore(request))
       .then((cached) => cached || fetch(request)),
   );
 });
+
+// Only files with a hash in their names, which cannot be the wrong version.
+async function fromBefore(request) {
+  if (!new URL(request.url).pathname.includes('/assets/')) return undefined;
+  for (const key of await caches.keys()) {
+    if (!key.startsWith('circus-maximus-') || key === CACHE) continue;
+    const found = await (await caches.open(key)).match(request, { ignoreVary: true });
+    if (found) return found;
+  }
+  return undefined;
+}
 `;
 }
 

@@ -64,6 +64,43 @@ describe('serviceWorkerSource', () => {
     expect(source).not.toMatch(/install[\s\S]*skipWaiting\(\)[\s\S]*activate/);
   });
 
+  it('keeps the version before for a tab that still runs it, and no older', async () => {
+    const stored = new Map<string, Map<string, string>>([
+      ['another-app-1', new Map()],
+      ['circus-maximus-v-1', new Map([['./assets/host-older.js', 'older']])],
+      ['circus-maximus-v0', new Map([['./assets/host-old.js', 'old'], ['./', 'old page']])],
+      ['circus-maximus-v1', new Map([['./', 'new page']])],
+    ]);
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const self = {
+      addEventListener: (type: string, listener: (event: unknown) => void) => (listeners[type] = listener),
+      location: { origin: 'https://game.test' },
+      clients: { claim: async () => {} },
+    };
+    const caches = {
+      keys: async () => [...stored.keys()],
+      delete: async (key: string) => stored.delete(key),
+      open: async (key: string) => ({
+        match: async (request: string | { url: string }) =>
+          stored.get(key)!.get(typeof request === 'string' ? request : request.url.replace('https://game.test/', './')),
+      }),
+    };
+    new Function('self', 'caches', 'fetch', source)(self, caches, async () => 'fetched');
+    let work: Promise<unknown> = Promise.resolve();
+    listeners.activate!({ waitUntil: (promise: Promise<unknown>) => (work = promise) });
+    await work;
+    expect([...stored.keys()]).toEqual(['another-app-1', 'circus-maximus-v0', 'circus-maximus-v1']);
+    const get = async (path: string, mode = 'cors') => {
+      let reply: unknown;
+      const request = { method: 'GET', mode, url: `https://game.test/${path}` };
+      listeners.fetch!({ request, respondWith: (promise: unknown) => (reply = promise) });
+      return reply;
+    };
+    expect(await get('assets/host-old.js')).toBe('old');
+    expect(await get('', 'navigate')).toBe('new page');
+    expect(await get('assets/never.js')).toBe('fetched');
+  });
+
   it('is valid JavaScript', () => {
     expect(() => new Function(source)).not.toThrow();
   });
