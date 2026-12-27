@@ -53,12 +53,15 @@ export function setUpUpdates(enabled: boolean, onChange: (status: OfflineStatus)
 
   if (!enabled || !('serviceWorker' in navigator)) return updates;
 
-  // A new version is only an "update" if an older one is already in charge;
-  // otherwise it is the first install, which needs nothing from the player.
+  // The version in use, or on a first visit the one being installed, which
+  // needs nothing from the player. Any other is an update. Whether the page has
+  // a controller cannot tell them apart: on a first visit it can gain one
+  // before the browser reports that the worker is installed.
+  let current: ServiceWorker | null = null;
   const watch = (worker: ServiceWorker) => {
     worker.addEventListener('statechange', () => {
       if (worker.state === 'installed') {
-        set(navigator.serviceWorker.controller ? 'update' : 'ready');
+        set(worker === current ? 'ready' : 'update');
       }
     });
   };
@@ -68,7 +71,8 @@ export function setUpUpdates(enabled: boolean, onChange: (status: OfflineStatus)
     .register('./sw.js', { scope: './' })
     .then((reg) => {
       registration = reg;
-      if (reg.waiting && navigator.serviceWorker.controller) set('update');
+      current = reg.active ?? reg.waiting ?? reg.installing;
+      if (reg.waiting && reg.waiting !== current) set('update');
       else if (reg.active) set('ready');
       if (reg.installing) watch(reg.installing);
       reg.addEventListener('updatefound', () => {
